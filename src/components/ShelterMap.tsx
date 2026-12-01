@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react'
 // Verification requirement: The offline package is not installed in this copy
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
-import maplibregl from 'maplibre-gl';
+import * as maplibregl from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import { Protocol } from 'pmtiles';
 import sheltersData from '../data/shelters.json';
