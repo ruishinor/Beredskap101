@@ -23,7 +23,7 @@ jobs:
           node --input-type=module <<'NODE'
           import fs from 'node:fs';
           const p=JSON.parse(fs.readFileSync('package.json','utf8'));
-          p.overrides={...p.overrides,'workbox-build':{glob:'14.0.2'}};
+          p.overrides={...p.overrides,'workbox-build':{glob:'^14.0.2'}};
           fs.writeFileSync('package.json',JSON.stringify(p,null,2)+'\n');
           NODE
           npm install --package-lock-only --ignore-scripts --no-audit --no-fund
@@ -34,7 +34,7 @@ jobs:
           const read=p=>JSON.parse(fs.readFileSync(p,'utf8'));
           const before=read(process.env.RUNNER_TEMP+'/before-lock.json'),after=read('package-lock.json'),a=read(process.env.RUNNER_TEMP+'/audit.json');
           if(!a.metadata?.vulnerabilities)throw Error('Audit unavailable');
-          console.log('REPAIR_RESULT '+JSON.stringify({counts:a.metadata.vulnerabilities,remaining:Object.entries(a.vulnerabilities||{}).map(([name,v])=>({name,severity:v.severity,fix:v.fixAvailable}))}));
+          console.log('REPAIR_RESULT '+JSON.stringify({counts:a.metadata.vulnerabilities,remaining:Object.entries(a.vulnerabilities||{}).map(([name,v])=>({name,severity:v.severity,fix:v.fixAvailable,range:v.range,via:v.via.map(x=>typeof x==='string'?x:{title:x.title,url:x.url,range:x.range})}))}));
           for(const [key,value] of Object.entries(after.packages)){
             if(JSON.stringify(value)===JSON.stringify(before.packages[key]))continue;
             if(value.resolved){const u=new URL(value.resolved);if(u.protocol!=='https:'||u.hostname!=='registry.npmjs.org'||u.username||u.password||u.search||u.hash)throw Error('Nonpublic registry metadata');}
